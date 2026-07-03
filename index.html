@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Mareas de Cariño · Ría do Barqueiro</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#08202F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mareas Cariño">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ocean-deep:#08202F;
+    --ocean-mid:#0F3550;
+    --ocean-panel:#123A57;
+    --ocean-glow:#2E6E8E;
+    --foam:#8FE3D3;
+    --foam-dim:#5AA79A;
+    --brass:#C9A24B;
+    --brass-bright:#EAC978;
+    --paper:#F2EBDA;
+    --paper-dim:#B9C2C6;
+    --rock:#75604A;
+    --coral:#C1543C;
+    --line:rgba(242,235,218,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(46,110,142,0.35), transparent 60%),
+      linear-gradient(180deg, var(--ocean-deep) 0%, #061620 100%);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+    padding-top:calc(28px + env(safe-area-inset-top));
+    padding-bottom:calc(60px + env(safe-area-inset-bottom));
+    padding-left:calc(16px + env(safe-area-inset-left));
+    padding-right:calc(16px + env(safe-area-inset-right));
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+
+  .plaque{
+    border:1px solid var(--brass);
+    border-radius:6px;
+    background:linear-gradient(180deg, rgba(201,162,75,0.10), rgba(201,162,75,0.02));
+    padding:18px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    position:relative;
+  }
+  .plaque::before, .plaque::after{
+    content:'';
+    position:absolute; top:6px; bottom:6px; width:1px;
+    background:rgba(201,162,75,0.35);
+  }
+  .plaque::before{left:6px;}
+  .plaque::after{right:6px;}
+  .plaque h1{
+    font-family:'Cinzel', serif;
+    font-weight:700;
+    letter-spacing:0.14em;
+    font-size:clamp(24px,5vw,34px);
+    margin:0;
+    color:var(--brass-bright);
+    text-shadow:0 0 18px rgba(234,201,120,0.25);
+  }
+  .plaque .sub{
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    color:var(--paper-dim);
+    margin-top:4px;
+  }
+  .clock{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--foam);
+    text-align:right;
+  }
+  .clock .date{display:block; color:var(--paper-dim); font-size:11.5px; margin-top:2px;}
+
+  .hero{
+    margin-top:22px;
+    background:linear-gradient(180deg, var(--ocean-panel), var(--ocean-mid));
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:26px;
+    align-items:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:'';
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg, transparent 0 38px, rgba(255,255,255,0.015) 38px 39px);
+    pointer-events:none;
+  }
+  @media (max-width:520px){
+    .hero{grid-template-columns:1fr; justify-items:center; text-align:center;}
+  }
+
+  .gauge-box{position:relative; width:168px; height:168px; flex:none;}
+  svg.gauge{width:100%; height:100%; display:block;}
+  .gauge-ring{fill:none; stroke:rgba(242,235,218,0.12); stroke-width:1;}
+  .gauge-tick{stroke:var(--paper-dim); stroke-width:1.4;}
+  .gauge-tick.major{stroke:var(--brass); stroke-width:2;}
+  .gauge-needle{stroke:var(--coral); stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 4px rgba(193,84,60,0.6));}
+  .gauge-cap{fill:var(--brass-bright); stroke:#3a2c10; stroke-width:1;}
+  .gauge-label{font-family:'IBM Plex Mono',monospace; fill:var(--paper-dim); font-size:8.5px;}
+
+  .hero-data h2{
+    font-family:'Cinzel', serif;
+    font-size:15px;
+    letter-spacing:0.12em;
+    color:var(--paper-dim);
+    margin:0 0 6px;
+    text-transform:uppercase;
+  }
+  .height-readout{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(38px,8vw,52px);
+    font-weight:600;
+    color:var(--foam);
+    line-height:1;
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+  }
+  .height-readout .unit{font-size:18px; color:var(--paper-dim);}
+  .trend-row{
+    margin-top:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    flex-wrap:wrap;
+  }
+  .trend-arrow{font-size:18px; display:inline-block;}
+  .trend-arrow.up{color:var(--foam); transform:translateY(-1px);}
+  .trend-arrow.down{color:var(--coral);}
+  .state-badge{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:100px;
+    font-size:11px;
+    letter-spacing:0.08em;
+    font-weight:600;
+    text-transform:uppercase;
+    border:1px solid var(--brass);
+    color:var(--brass-bright);
+    background:rgba(201,162,75,0.08);
+  }
+  .next-line{
+    margin-top:12px;
+    font-size:13px;
+    color:var(--paper-dim);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .next-line b{color:var(--paper); font-weight:600;}
+
+  .curve-card{
+    margin-top:18px;
+    background:var(--ocean-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 18px 8px;
+  }
+  .curve-card .card-title{
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin:0 0 10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px;
+  }
+  .curve-card .card-title span.small{
+    font-family:'Inter';
+    letter-spacing:0;
+    text-transform:none;
+    font-size:11px;
+    color:var(--foam-dim);
+  }
+  svg.curve{width:100%; height:auto; display:block;}
+  .axis-text{font-family:'IBM Plex Mono', monospace; font-size:9.5px; fill:var(--paper-dim);}
+  .now-label{font-family:'IBM Plex Mono', monospace; font-size:9.5px; fill:var(--coral); font-weight:600;}
+  .extreme-label{font-family:'IBM Plex Mono', monospace; font-size:9.5px; fill:var(--brass-bright); font-weight:600;}
+
+  .table-card{
+    margin-top:18px;
+    background:var(--ocean-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+  }
+  .table-card .card-title{
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin:0 0 12px;
+  }
+  .day-group{margin-bottom:14px;}
+  .day-group:last-child{margin-bottom:0;}
+  .day-group .day-name{
+    font-size:12px;
+    color:var(--brass-bright);
+    letter-spacing:0.06em;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .tide-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(242,235,218,0.08);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  .tide-row:last-child{border-bottom:none;}
+  .tide-tag{
+    width:66px; flex:none;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    padding:2px 0;
+    border-radius:4px;
+    text-align:center;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  .tide-tag.alta{background:rgba(143,227,211,0.14); color:var(--foam); border:1px solid rgba(143,227,211,0.4);}
+  .tide-tag.baja{background:rgba(193,84,60,0.14); color:#e08a76; border:1px solid rgba(193,84,60,0.4);}
+  .tide-time{width:52px; flex:none; color:var(--paper);}
+  .tide-height{color:var(--paper-dim);}
+
+  .foot{
+    margin-top:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:11.5px;
+    color:var(--paper-dim);
+  }
+  .refresh-btn{
+    background:none;
+    border:1px solid var(--brass);
+    color:var(--brass-bright);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:7px 14px;
+    border-radius:5px;
+    cursor:pointer;
+    letter-spacing:0.05em;
+    transition:background 0.2s;
+  }
+  .refresh-btn:hover{background:rgba(201,162,75,0.12);}
+  .refresh-btn:focus-visible, .refresh-btn:focus{outline:2px solid var(--foam); outline-offset:2px;}
+
+  .status-msg{
+    text-align:center;
+    padding:40px 10px;
+    color:var(--paper-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  .warn-banner{
+    margin-top:14px;
+    border:1px solid var(--coral);
+    background:rgba(193,84,60,0.08);
+    color:#e6a892;
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:6px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .src-note{
+    margin-top:10px;
+    font-size:11px;
+    color:var(--paper-dim);
+    font-family:'IBM Plex Mono', monospace;
+    line-height:1.5;
+  }
+  .hidden{display:none !important;}
+
+  /* ---- Condiciones de pesca ---- */
+  .fish-card{
+    margin-top:18px;
+    background:linear-gradient(180deg, var(--ocean-panel), var(--ocean-mid));
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+  }
+  .fish-card .card-title{
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin:0 0 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .fish-score-row{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .fish-score-dial{position:relative; width:96px; height:96px; flex:none;}
+  .fish-score-dial svg{width:100%; height:100%;}
+  .fish-score-num{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .fish-score-num .n{font-size:26px; font-weight:600; color:var(--paper); line-height:1;}
+  .fish-score-num .s{font-size:8.5px; color:var(--paper-dim); letter-spacing:0.08em;}
+  .fish-label{
+    font-family:'Cinzel', serif;
+    font-size:19px;
+    font-weight:600;
+    color:var(--brass-bright);
+    margin:0 0 4px;
+  }
+  .fish-sub{
+    font-size:12.5px;
+    color:var(--paper-dim);
+    line-height:1.5;
+    max-width:420px;
+  }
+  .fish-factors{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(85px, 1fr));
+    gap:10px;
+  }
+  .fish-factor{
+    background:rgba(0,0,0,0.15);
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:9px 10px;
+  }
+  .fish-factor .fname{
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin-bottom:5px;
+  }
+  .fish-factor .fval{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--paper);
+    margin-bottom:6px;
+  }
+  .fish-bar{height:4px; border-radius:2px; background:rgba(242,235,218,0.12); overflow:hidden;}
+  .fish-bar > div{height:100%; border-radius:2px; background:var(--foam);}
+  .fish-windows{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .fish-windows .fwtitle{
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .fish-window-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:5px 0;
+    color:var(--paper);
+  }
+  .fish-window-row .fwbadge{
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:100px;
+    font-weight:600;
+    letter-spacing:0.05em;
+  }
+  .fwbadge.excelente{background:rgba(143,227,211,0.18); color:var(--foam); border:1px solid rgba(143,227,211,0.5);}
+  .fwbadge.buena{background:rgba(201,162,75,0.16); color:var(--brass-bright); border:1px solid rgba(201,162,75,0.45);}
+  .fish-outlook{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+  }
+  .fish-day{
+    flex:1 0 60px;
+    text-align:center;
+    background:rgba(0,0,0,0.15);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 4px;
+  }
+  .fish-day .fd-name{font-size:10px; color:var(--paper-dim); letter-spacing:0.04em; margin-bottom:4px;}
+  .fish-day .fd-score{font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:600;}
+  .fish-danger{
+    margin-top:14px;
+    border:1px solid var(--coral);
+    background:rgba(193,84,60,0.12);
+    color:#f0b19f;
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+  }
+  .fish-note{
+    margin-top:14px;
+    font-size:10.5px;
+    color:var(--paper-dim);
+    font-family:'IBM Plex Mono', monospace;
+    line-height:1.5;
+  }
+  .fish-loading{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--paper-dim);
+    padding:10px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    * { transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="plaque">
+    <div>
+      <h1>CARIÑO</h1>
+      <div class="sub">Ría do Barqueiro · A Coruña, Galicia</div>
+    </div>
+    <div class="clock">
+      <span id="clockTime">--:--</span>
+      <span class="date" id="clockDate">-- --- ----</span>
+    </div>
+  </header>
+
+  <div id="app">
+
+    <section class="hero">
+      <div class="gauge-box">
+        <svg class="gauge" viewBox="0 0 168 168" id="gaugeSvg" role="img" aria-label="Indicador de nivel de marea"></svg>
+      </div>
+      <div class="hero-data">
+        <h2>Nivel del mar ahora</h2>
+        <div class="height-readout"><span id="currentHeight">--</span><span class="unit">m</span></div>
+        <div class="trend-row">
+          <span class="trend-arrow" id="trendArrow">→</span>
+          <span id="trendText">calculando…</span>
+          <span class="state-badge" id="stateBadge">--</span>
+        </div>
+        <div class="next-line" id="nextLine">Próxima marea: --</div>
+      </div>
+    </section>
+
+    <section class="fish-card">
+      <div class="card-title"><span>🎣 Condiciones de pesca · roca</span></div>
+      <div id="fishLoading" class="fish-loading">Consultando viento, presión y oleaje…</div>
+      <div id="fishContent" class="hidden">
+        <div class="fish-score-row">
+          <div class="fish-score-dial">
+            <svg viewBox="0 0 96 96" id="fishDialSvg"></svg>
+            <div class="fish-score-num"><span class="n" id="fishScoreNum">--</span><span class="s">/100</span></div>
+          </div>
+          <div>
+            <div class="fish-label" id="fishLabel">--</div>
+            <div class="fish-sub" id="fishSub">--</div>
+          </div>
+        </div>
+
+        <div class="fish-factors">
+          <div class="fish-factor">
+            <div class="fname">Marea</div>
+            <div class="fval" id="fMarea">--</div>
+            <div class="fish-bar"><div id="fMareaBar" style="width:0%"></div></div>
+          </div>
+          <div class="fish-factor">
+            <div class="fname">Luna</div>
+            <div class="fval" id="fLuna">--</div>
+            <div class="fish-bar"><div id="fLunaBar" style="width:0%"></div></div>
+          </div>
+          <div class="fish-factor">
+            <div class="fname">Viento</div>
+            <div class="fval" id="fViento">--</div>
+            <div class="fish-bar"><div id="fVientoBar" style="width:0%"></div></div>
+          </div>
+          <div class="fish-factor">
+            <div class="fname">Presión</div>
+            <div class="fval" id="fPresion">--</div>
+            <div class="fish-bar"><div id="fPresionBar" style="width:0%"></div></div>
+          </div>
+          <div class="fish-factor">
+            <div class="fname">Oleaje</div>
+            <div class="fval" id="fOleaje">--</div>
+            <div class="fish-bar"><div id="fOleajeBar" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div id="fishDanger" class="fish-danger hidden"></div>
+
+        <div class="fish-windows">
+          <div class="fwtitle">Mejores horas · hoy</div>
+          <div id="fishWindows"></div>
+        </div>
+
+        <div class="fish-outlook" id="fishOutlook"></div>
+
+        <div class="fish-note">Estimación orientativa a partir de reglas empíricas para pesca de roca (lubina/sargo): marea subiendo — sobre todo últimas 2-3h antes de pleamar y hasta 2h después — pesa más que la luna; luna nueva/llena refuerza la marea; viento y presión moderados-bajando ayudan; oleaje: algo de mar remueve comida, demasiado es peligroso. No sustituye al sentido común ni al parte de mar.</div>
+      </div>
+    </section>
+
+    <section class="curve-card">
+      <div class="card-title"><span>Curva de marea · 48 h</span> <span class="small" id="curveRange"></span></div>
+      <svg class="curve" id="curveSvg" viewBox="0 0 700 220" role="img" aria-label="Gráfico de la evolución de la marea"></svg>
+    </section>
+
+    <section class="table-card">
+      <div class="card-title">Pleamares y bajamares</div>
+      <div id="tideTable"></div>
+    </section>
+
+    <div id="warnBanner" class="warn-banner hidden"></div>
+
+    <div class="foot">
+      <span id="lastUpdate">—</span>
+      <button class="refresh-btn" id="refreshBtn">↻ Actualizar</button>
+    </div>
+    <div class="src-note">Pleamares y bajamares: predicción oficial del Instituto Hidrográfico de la Marina (Armada), mayo–diciembre 2026. Alturas sobre el cero hidrográfico del puerto. El resto de la curva se interpola matemáticamente entre esos puntos.</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const TZ = "Europe/Madrid";
+
+  const els = {
+    clockTime: document.getElementById('clockTime'),
+    clockDate: document.getElementById('clockDate'),
+    currentHeight: document.getElementById('currentHeight'),
+    trendArrow: document.getElementById('trendArrow'),
+    trendText: document.getElementById('trendText'),
+    stateBadge: document.getElementById('stateBadge'),
+    nextLine: document.getElementById('nextLine'),
+    curveSvg: document.getElementById('curveSvg'),
+    curveRange: document.getElementById('curveRange'),
+    gaugeSvg: document.getElementById('gaugeSvg'),
+    tideTable: document.getElementById('tideTable'),
+    lastUpdate: document.getElementById('lastUpdate'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    warnBanner: document.getElementById('warnBanner'),
+    fishLoading: document.getElementById('fishLoading'),
+    fishContent: document.getElementById('fishContent'),
+    fishDialSvg: document.getElementById('fishDialSvg'),
+    fishScoreNum: document.getElementById('fishScoreNum'),
+    fishLabel: document.getElementById('fishLabel'),
+    fishSub: document.getElementById('fishSub'),
+    fMarea: document.getElementById('fMarea'),
+    fMareaBar: document.getElementById('fMareaBar'),
+    fLuna: document.getElementById('fLuna'),
+    fLunaBar: document.getElementById('fLunaBar'),
+    fViento: document.getElementById('fViento'),
+    fVientoBar: document.getElementById('fVientoBar'),
+    fPresion: document.getElementById('fPresion'),
+    fPresionBar: document.getElementById('fPresionBar'),
+    fOleaje: document.getElementById('fOleaje'),
+    fOleajeBar: document.getElementById('fOleajeBar'),
+    fishDanger: document.getElementById('fishDanger'),
+    fishWindows: document.getElementById('fishWindows'),
+    fishOutlook: document.getElementById('fishOutlook'),
+  };
+
+  function updateClock(){
+    const now = new Date();
+    const opts = {hour:'2-digit', minute:'2-digit', timeZone: TZ};
+    const dopts = {weekday:'short', day:'numeric', month:'short', timeZone: TZ};
+    els.clockTime.textContent = now.toLocaleTimeString('es-ES', opts);
+    els.clockDate.textContent = now.toLocaleDateString('es-ES', dopts);
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // ---- Datos oficiales de pleamar/bajamar para Cariño (Instituto Hidrográfico de la Marina, Armada) ----
+  // Mayo-Diciembre 2026. Formato: [mes, dia, hora, minuto, altura_m_sobre_cero_hidrografico, esAlta(1/0)]
+  // Ya convertidos a hora local de Cariño (huso horario de verano/invierno aplicado según la fecha).
+  const IHM_2026 = [
+[5,1,5,0,3.89,1],
+[5,1,11,3,0.75,0],
+[5,1,17,16,3.92,1],
+[5,1,23,19,0.77,0],
+[5,2,5,33,3.84,1],
+[5,2,11,37,0.83,0],
+[5,2,17,49,3.9,1],
+[5,2,23,54,0.86,0],
+[5,3,6,5,3.73,1],
+[5,3,12,9,0.95,0],
+[5,3,18,21,3.81,1],
+[5,4,0,28,0.99,0],
+[5,4,6,36,3.58,1],
+[5,4,12,39,1.1,0],
+[5,4,18,52,3.69,1],
+[5,5,1,1,1.14,0],
+[5,5,7,7,3.41,1],
+[5,5,13,10,1.26,0],
+[5,5,19,24,3.55,1],
+[5,6,1,35,1.29,0],
+[5,6,7,41,3.25,1],
+[5,6,13,42,1.42,0],
+[5,6,20,0,3.42,1],
+[5,7,2,13,1.44,0],
+[5,7,8,21,3.1,1],
+[5,7,14,20,1.59,0],
+[5,7,20,44,3.3,1],
+[5,8,3,2,1.58,0],
+[5,8,9,14,2.99,1],
+[5,8,15,12,1.73,0],
+[5,8,21,42,3.23,1],
+[5,9,4,5,1.67,0],
+[5,9,10,24,2.95,1],
+[5,9,16,23,1.82,0],
+[5,9,22,54,3.23,1],
+[5,10,5,22,1.66,0],
+[5,10,11,44,3.01,1],
+[5,10,17,46,1.77,0],
+[5,11,0,9,3.31,1],
+[5,11,6,34,1.52,0],
+[5,11,12,54,3.18,1],
+[5,11,18,57,1.58,0],
+[5,12,1,13,3.48,1],
+[5,12,7,33,1.28,0],
+[5,12,13,51,3.4,1],
+[5,12,19,55,1.31,0],
+[5,13,2,8,3.68,1],
+[5,13,8,23,1.01,0],
+[5,13,14,39,3.64,1],
+[5,13,20,44,1.02,0],
+[5,14,2,57,3.88,1],
+[5,14,9,8,0.76,0],
+[5,14,15,24,3.87,1],
+[5,14,21,29,0.75,0],
+[5,15,3,43,4.06,1],
+[5,15,9,51,0.57,0],
+[5,15,16,7,4.05,1],
+[5,15,22,13,0.55,0],
+[5,16,4,28,4.17,1],
+[5,16,10,34,0.47,0],
+[5,16,16,51,4.18,1],
+[5,16,22,58,0.44,0],
+[5,17,5,14,4.2,1],
+[5,17,11,18,0.47,0],
+[5,17,17,35,4.22,1],
+[5,17,23,45,0.43,0],
+[5,18,6,1,4.12,1],
+[5,18,12,3,0.56,0],
+[5,18,18,21,4.17,1],
+[5,19,0,33,0.51,0],
+[5,19,6,51,3.95,1],
+[5,19,12,50,0.73,0],
+[5,19,19,10,4.03,1],
+[5,20,1,25,0.66,0],
+[5,20,7,44,3.7,1],
+[5,20,13,40,0.94,0],
+[5,20,20,4,3.83,1],
+[5,21,2,22,0.86,0],
+[5,21,8,43,3.42,1],
+[5,21,14,35,1.16,0],
+[5,21,21,3,3.62,1],
+[5,22,3,27,1.06,0],
+[5,22,9,49,3.19,1],
+[5,22,15,38,1.35,0],
+[5,22,22,11,3.44,1],
+[5,23,4,39,1.21,0],
+[5,23,11,1,3.05,1],
+[5,23,16,50,1.45,0],
+[5,23,23,25,3.33,1],
+[5,24,5,53,1.27,0],
+[5,24,12,12,3.03,1],
+[5,24,18,4,1.45,0],
+[5,25,0,36,3.31,1],
+[5,25,6,59,1.25,0],
+[5,25,13,16,3.1,1],
+[5,25,19,11,1.36,0],
+[5,26,1,38,3.34,1],
+[5,26,7,54,1.18,0],
+[5,26,14,10,3.23,1],
+[5,26,20,8,1.24,0],
+[5,27,2,31,3.41,1],
+[5,27,8,40,1.09,0],
+[5,27,14,56,3.38,1],
+[5,27,20,57,1.11,0],
+[5,28,3,16,3.48,1],
+[5,28,9,22,1.01,0],
+[5,28,15,37,3.53,1],
+[5,28,21,40,1.01,0],
+[5,29,3,57,3.53,1],
+[5,29,10,1,0.95,0],
+[5,29,16,16,3.65,1],
+[5,29,22,21,0.94,0],
+[5,30,4,35,3.56,1],
+[5,30,10,38,0.93,0],
+[5,30,16,53,3.72,1],
+[5,30,23,0,0.92,0],
+[5,31,5,11,3.55,1],
+[5,31,11,13,0.94,0],
+[5,31,17,28,3.73,1],
+[5,31,23,36,0.93,0],
+[6,1,5,46,3.5,1],
+[6,1,11,48,0.98,0],
+[6,1,18,2,3.7,1],
+[6,2,0,11,0.97,0],
+[6,2,6,20,3.43,1],
+[6,2,12,20,1.06,0],
+[6,2,18,35,3.65,1],
+[6,3,0,46,1.03,0],
+[6,3,6,54,3.34,1],
+[6,3,12,53,1.15,0],
+[6,3,19,9,3.58,1],
+[6,4,1,21,1.11,0],
+[6,4,7,30,3.26,1],
+[6,4,13,27,1.25,0],
+[6,4,19,46,3.52,1],
+[6,5,1,59,1.19,0],
+[6,5,8,9,3.19,1],
+[6,5,14,6,1.35,0],
+[6,5,20,28,3.47,1],
+[6,6,2,43,1.27,0],
+[6,6,8,56,3.14,1],
+[6,6,14,52,1.43,0],
+[6,6,21,17,3.42,1],
+[6,7,3,34,1.33,0],
+[6,7,9,50,3.11,1],
+[6,7,15,48,1.48,0],
+[6,7,22,13,3.38,1],
+[6,8,4,33,1.33,0],
+[6,8,10,52,3.12,1],
+[6,8,16,53,1.47,0],
+[6,8,23,16,3.36,1],
+[6,9,5,37,1.26,0],
+[6,9,11,57,3.17,1],
+[6,9,18,1,1.36,0],
+[6,10,0,21,3.4,1],
+[6,10,6,39,1.13,0],
+[6,10,13,0,3.28,1],
+[6,10,19,6,1.19,0],
+[6,11,1,23,3.48,1],
+[6,11,7,38,0.96,0],
+[6,11,13,58,3.44,1],
+[6,11,20,6,0.98,0],
+[6,12,2,22,3.6,1],
+[6,12,8,32,0.8,0],
+[6,12,14,52,3.63,1],
+[6,12,21,1,0.77,0],
+[6,13,3,17,3.73,1],
+[6,13,9,24,0.66,0],
+[6,13,15,43,3.81,1],
+[6,13,21,53,0.59,0],
+[6,14,4,10,3.84,1],
+[6,14,10,13,0.57,0],
+[6,14,16,33,3.97,1],
+[6,14,22,45,0.45,0],
+[6,15,5,2,3.9,1],
+[6,15,11,2,0.52,0],
+[6,15,17,23,4.07,1],
+[6,15,23,36,0.37,0],
+[6,16,5,54,3.88,1],
+[6,16,11,51,0.53,0],
+[6,16,18,13,4.1,1],
+[6,17,0,28,0.36,0],
+[6,17,6,45,3.79,1],
+[6,17,12,41,0.58,0],
+[6,17,19,4,4.04,1],
+[6,18,1,20,0.43,0],
+[6,18,7,38,3.65,1],
+[6,18,13,31,0.67,0],
+[6,18,19,56,3.92,1],
+[6,19,2,14,0.56,0],
+[6,19,8,31,3.47,1],
+[6,19,14,23,0.81,0],
+[6,19,20,50,3.75,1],
+[6,20,3,9,0.74,0],
+[6,20,9,25,3.29,1],
+[6,20,15,18,0.98,0],
+[6,20,21,46,3.56,1],
+[6,21,4,7,0.94,0],
+[6,21,10,23,3.15,1],
+[6,21,16,16,1.14,0],
+[6,21,22,46,3.37,1],
+[6,22,5,7,1.11,0],
+[6,22,11,23,3.05,1],
+[6,22,17,20,1.27,0],
+[6,22,23,48,3.21,1],
+[6,23,6,8,1.23,0],
+[6,23,12,25,3.02,1],
+[6,23,18,27,1.34,0],
+[6,24,0,53,3.12,1],
+[6,24,7,8,1.28,0],
+[6,24,13,27,3.06,1],
+[6,24,19,31,1.34,0],
+[6,25,1,53,3.09,1],
+[6,25,8,3,1.27,0],
+[6,25,14,22,3.15,1],
+[6,25,20,29,1.28,0],
+[6,26,2,48,3.12,1],
+[6,26,8,53,1.21,0],
+[6,26,15,11,3.27,1],
+[6,26,21,19,1.2,0],
+[6,27,3,35,3.18,1],
+[6,27,9,37,1.14,0],
+[6,27,15,54,3.4,1],
+[6,27,22,3,1.1,0],
+[6,28,4,17,3.26,1],
+[6,28,10,17,1.06,0],
+[6,28,16,34,3.52,1],
+[6,28,22,44,1.01,0],
+[6,29,4,55,3.33,1],
+[6,29,10,55,1.01,0],
+[6,29,17,11,3.61,1],
+[6,29,23,21,0.94,0],
+[6,30,5,32,3.38,1],
+[6,30,11,31,0.98,0],
+[6,30,17,46,3.68,1],
+[6,30,23,57,0.9,0],
+[7,1,6,7,3.41,1],
+[7,1,12,5,0.98,0],
+[7,1,18,20,3.73,1],
+[7,2,0,32,0.89,0],
+[7,2,6,42,3.43,1],
+[7,2,12,39,1.0,0],
+[7,2,18,55,3.75,1],
+[7,3,1,7,0.91,0],
+[7,3,7,17,3.44,1],
+[7,3,13,13,1.05,0],
+[7,3,19,31,3.75,1],
+[7,4,1,43,0.96,0],
+[7,4,7,54,3.42,1],
+[7,4,13,50,1.11,0],
+[7,4,20,10,3.72,1],
+[7,5,2,22,1.01,0],
+[7,5,8,34,3.39,1],
+[7,5,14,31,1.17,0],
+[7,5,20,52,3.65,1],
+[7,6,3,5,1.07,0],
+[7,6,9,19,3.34,1],
+[7,6,15,18,1.23,0],
+[7,6,21,39,3.55,1],
+[7,7,3,53,1.12,0],
+[7,7,10,9,3.28,1],
+[7,7,16,11,1.27,0],
+[7,7,22,33,3.44,1],
+[7,8,4,48,1.16,0],
+[7,8,11,8,3.23,1],
+[7,8,17,14,1.29,0],
+[7,8,23,36,3.36,1],
+[7,9,5,51,1.17,0],
+[7,9,12,14,3.23,1],
+[7,9,18,24,1.25,0],
+[7,10,0,45,3.33,1],
+[7,10,6,58,1.14,0],
+[7,10,13,22,3.32,1],
+[7,10,19,35,1.15,0],
+[7,11,1,55,3.4,1],
+[7,11,8,4,1.06,0],
+[7,11,14,28,3.5,1],
+[7,11,20,42,0.97,0],
+[7,12,3,1,3.53,1],
+[7,12,9,5,0.94,0],
+[7,12,15,29,3.72,1],
+[7,12,21,43,0.77,0],
+[7,13,4,2,3.68,1],
+[7,13,10,1,0.8,0],
+[7,13,16,24,3.95,1],
+[7,13,22,39,0.56,0],
+[7,14,4,56,3.81,1],
+[7,14,10,53,0.66,0],
+[7,14,17,16,4.13,1],
+[7,14,23,30,0.41,0],
+[7,15,5,47,3.88,1],
+[7,15,11,42,0.54,0],
+[7,15,18,5,4.23,1],
+[7,16,0,20,0.33,0],
+[7,16,6,35,3.89,1],
+[7,16,12,29,0.5,0],
+[7,16,18,53,4.24,1],
+[7,17,1,7,0.35,0],
+[7,17,7,22,3.82,1],
+[7,17,13,16,0.54,0],
+[7,17,19,40,4.15,1],
+[7,18,1,54,0.48,0],
+[7,18,8,7,3.71,1],
+[7,18,14,2,0.67,0],
+[7,18,20,26,3.97,1],
+[7,19,2,40,0.7,0],
+[7,19,8,53,3.56,1],
+[7,19,14,49,0.88,0],
+[7,19,21,13,3.74,1],
+[7,20,3,27,0.96,0],
+[7,20,9,40,3.39,1],
+[7,20,15,38,1.13,0],
+[7,20,22,2,3.48,1],
+[7,21,4,18,1.22,0],
+[7,21,10,32,3.23,1],
+[7,21,16,34,1.37,0],
+[7,21,22,57,3.23,1],
+[7,22,5,14,1.44,0],
+[7,22,11,32,3.1,1],
+[7,22,17,40,1.55,0],
+[7,23,0,2,3.04,1],
+[7,23,6,19,1.57,0],
+[7,23,12,41,3.05,1],
+[7,23,18,54,1.63,0],
+[7,24,1,16,2.96,1],
+[7,24,7,28,1.59,0],
+[7,24,13,51,3.09,1],
+[7,24,20,5,1.59,0],
+[7,25,2,24,2.99,1],
+[7,25,8,28,1.53,0],
+[7,25,14,49,3.21,1],
+[7,25,21,3,1.48,0],
+[7,26,3,18,3.1,1],
+[7,26,9,18,1.43,0],
+[7,26,15,36,3.38,1],
+[7,26,21,49,1.33,0],
+[7,27,4,2,3.24,1],
+[7,27,10,0,1.3,0],
+[7,27,16,16,3.55,1],
+[7,27,22,28,1.17,0],
+[7,28,4,40,3.39,1],
+[7,28,10,37,1.18,0],
+[7,28,16,52,3.73,1],
+[7,28,23,4,1.03,0],
+[7,29,5,14,3.53,1],
+[7,29,11,12,1.07,0],
+[7,29,17,26,3.88,1],
+[7,29,23,38,0.92,0],
+[7,30,5,48,3.66,1],
+[7,30,11,45,0.99,0],
+[7,30,18,0,4.0,1],
+[7,31,0,11,0.84,0],
+[7,31,6,21,3.75,1],
+[7,31,12,19,0.94,0],
+[7,31,18,34,4.08,1],
+[8,1,0,44,0.81,0],
+[8,1,6,55,3.79,1],
+[8,1,12,53,0.93,0],
+[8,1,19,9,4.08,1],
+[8,2,1,19,0.83,0],
+[8,2,7,30,3.79,1],
+[8,2,13,28,0.96,0],
+[8,2,19,46,4.03,1],
+[8,3,1,55,0.89,0],
+[8,3,8,7,3.72,1],
+[8,3,14,6,1.03,0],
+[8,3,20,24,3.9,1],
+[8,4,2,34,0.98,0],
+[8,4,8,47,3.6,1],
+[8,4,14,48,1.13,0],
+[8,4,21,7,3.71,1],
+[8,5,3,17,1.12,0],
+[8,5,9,32,3.45,1],
+[8,5,15,37,1.26,0],
+[8,5,21,57,3.5,1],
+[8,6,4,8,1.27,0],
+[8,6,10,27,3.3,1],
+[8,6,16,37,1.39,0],
+[8,6,23,1,3.3,1],
+[8,7,5,12,1.42,0],
+[8,7,11,37,3.21,1],
+[8,7,17,55,1.46,0],
+[8,8,0,21,3.19,1],
+[8,8,6,30,1.48,0],
+[8,8,13,0,3.25,1],
+[8,8,19,21,1.4,0],
+[8,9,1,46,3.25,1],
+[8,9,7,49,1.4,0],
+[8,9,14,19,3.45,1],
+[8,9,20,38,1.18,0],
+[8,10,2,59,3.42,1],
+[8,10,8,57,1.2,0],
+[8,10,15,23,3.73,1],
+[8,10,21,40,0.89,0],
+[8,11,3,58,3.64,1],
+[8,11,9,53,0.94,0],
+[8,11,16,17,4.01,1],
+[8,11,22,32,0.6,0],
+[8,12,4,48,3.83,1],
+[8,12,10,42,0.68,0],
+[8,12,17,5,4.23,1],
+[8,12,23,19,0.39,0],
+[8,13,5,33,3.96,1],
+[8,13,11,28,0.49,0],
+[8,13,17,50,4.35,1],
+[8,14,0,3,0.3,0],
+[8,14,6,15,4.01,1],
+[8,14,12,11,0.4,0],
+[8,14,18,33,4.35,1],
+[8,15,0,44,0.33,0],
+[8,15,6,56,3.98,1],
+[8,15,12,53,0.45,0],
+[8,15,19,15,4.24,1],
+[8,16,1,25,0.49,0],
+[8,16,7,36,3.88,1],
+[8,16,13,34,0.61,0],
+[8,16,19,55,4.02,1],
+[8,17,2,5,0.74,0],
+[8,17,8,16,3.72,1],
+[8,17,14,16,0.87,0],
+[8,17,20,35,3.74,1],
+[8,18,2,45,1.03,0],
+[8,18,8,56,3.51,1],
+[8,18,14,59,1.16,0],
+[8,18,21,16,3.43,1],
+[8,19,3,28,1.32,0],
+[8,19,9,41,3.27,1],
+[8,19,15,48,1.45,0],
+[8,19,22,4,3.12,1],
+[8,20,4,18,1.57,0],
+[8,20,10,36,3.06,1],
+[8,20,16,50,1.68,0],
+[8,20,23,7,2.88,1],
+[8,21,5,26,1.74,0],
+[8,21,11,51,2.93,1],
+[8,21,18,14,1.79,0],
+[8,22,0,36,2.76,1],
+[8,22,6,50,1.78,0],
+[8,22,13,16,2.94,1],
+[8,22,19,41,1.73,0],
+[8,23,2,2,2.82,1],
+[8,23,8,4,1.69,0],
+[8,23,14,24,3.09,1],
+[8,23,20,44,1.56,0],
+[8,24,3,0,2.99,1],
+[8,24,8,58,1.53,0],
+[8,24,15,13,3.3,1],
+[8,24,21,29,1.35,0],
+[8,25,3,42,3.2,1],
+[8,25,9,39,1.34,0],
+[8,25,15,52,3.54,1],
+[8,25,22,6,1.13,0],
+[8,26,4,17,3.41,1],
+[8,26,10,15,1.14,0],
+[8,26,16,27,3.76,1],
+[8,26,22,39,0.93,0],
+[8,27,4,49,3.61,1],
+[8,27,10,48,0.96,0],
+[8,27,17,0,3.96,1],
+[8,27,23,11,0.76,0],
+[8,28,5,21,3.78,1],
+[8,28,11,20,0.8,0],
+[8,28,17,33,4.1,1],
+[8,28,23,43,0.63,0],
+[8,29,5,53,3.9,1],
+[8,29,11,53,0.69,0],
+[8,29,18,7,4.18,1],
+[8,30,0,15,0.56,0],
+[8,30,6,27,3.96,1],
+[8,30,12,27,0.64,0],
+[8,30,18,42,4.17,1],
+[8,31,0,49,0.56,0],
+[8,31,7,1,3.93,1],
+[8,31,13,3,0.67,0],
+[8,31,19,18,4.06,1],
+[9,1,1,25,0.65,0],
+[9,1,7,38,3.81,1],
+[9,1,13,40,0.77,0],
+[9,1,19,57,3.86,1],
+[9,2,2,3,0.81,0],
+[9,2,8,16,3.62,1],
+[9,2,14,22,0.94,0],
+[9,2,20,40,3.59,1],
+[9,3,2,46,1.04,0],
+[9,3,9,1,3.39,1],
+[9,3,15,11,1.16,0],
+[9,3,21,31,3.29,1],
+[9,4,3,37,1.3,0],
+[9,4,9,57,3.17,1],
+[9,4,16,15,1.38,0],
+[9,4,22,42,3.02,1],
+[9,5,4,46,1.52,0],
+[9,5,11,18,3.02,1],
+[9,5,17,46,1.49,0],
+[9,6,0,20,2.9,1],
+[9,6,6,19,1.6,0],
+[9,6,12,57,3.07,1],
+[9,6,19,26,1.37,0],
+[9,7,1,52,3.01,1],
+[9,7,7,47,1.45,0],
+[9,7,14,17,3.31,1],
+[9,7,20,39,1.09,0],
+[9,8,2,58,3.24,1],
+[9,8,8,51,1.15,0],
+[9,8,15,16,3.62,1],
+[9,8,21,32,0.76,0],
+[9,9,3,48,3.49,1],
+[9,9,9,41,0.81,0],
+[9,9,16,4,3.9,1],
+[9,9,22,17,0.47,0],
+[9,10,4,31,3.71,1],
+[9,10,10,26,0.52,0],
+[9,10,16,47,4.1,1],
+[9,10,22,59,0.28,0],
+[9,11,5,11,3.87,1],
+[9,11,11,7,0.32,0],
+[9,11,17,28,4.2,1],
+[9,11,23,38,0.21,0],
+[9,12,5,49,3.95,1],
+[9,12,11,47,0.25,0],
+[9,12,18,8,4.18,1],
+[9,13,0,15,0.28,0],
+[9,13,6,27,3.95,1],
+[9,13,12,27,0.34,0],
+[9,13,18,45,4.05,1],
+[9,14,0,52,0.46,0],
+[9,14,7,3,3.85,1],
+[9,14,13,5,0.54,0],
+[9,14,19,22,3.82,1],
+[9,15,1,28,0.71,0],
+[9,15,7,39,3.67,1],
+[9,15,13,43,0.81,0],
+[9,15,19,57,3.53,1],
+[9,16,2,4,1.0,0],
+[9,16,8,15,3.43,1],
+[9,16,14,22,1.11,0],
+[9,16,20,33,3.21,1],
+[9,17,2,40,1.28,0],
+[9,17,8,54,3.17,1],
+[9,17,15,4,1.39,0],
+[9,17,21,13,2.92,1],
+[9,18,3,23,1.53,0],
+[9,18,9,42,2.94,1],
+[9,18,15,59,1.63,0],
+[9,18,22,10,2.68,1],
+[9,19,4,23,1.73,0],
+[9,19,10,52,2.78,1],
+[9,19,17,23,1.76,0],
+[9,19,23,44,2.56,1],
+[9,20,5,58,1.82,0],
+[9,20,12,25,2.78,1],
+[9,20,19,1,1.71,0],
+[9,21,1,24,2.65,1],
+[9,21,7,26,1.73,0],
+[9,21,13,42,2.95,1],
+[9,21,20,9,1.52,0],
+[9,22,2,25,2.88,1],
+[9,22,8,23,1.53,0],
+[9,22,14,35,3.21,1],
+[9,22,20,54,1.29,0],
+[9,23,3,8,3.14,1],
+[9,23,9,6,1.29,0],
+[9,23,15,17,3.48,1],
+[9,23,21,31,1.03,0],
+[9,24,3,43,3.4,1],
+[9,24,9,43,1.04,0],
+[9,24,15,53,3.74,1],
+[9,24,22,5,0.79,0],
+[9,25,4,17,3.65,1],
+[9,25,10,17,0.8,0],
+[9,25,16,28,3.95,1],
+[9,25,22,38,0.58,0],
+[9,26,4,50,3.84,1],
+[9,26,10,51,0.6,0],
+[9,26,17,3,4.1,1],
+[9,26,23,11,0.44,0],
+[9,27,5,23,3.98,1],
+[9,27,11,25,0.47,0],
+[9,27,17,39,4.17,1],
+[9,27,23,45,0.37,0],
+[9,28,5,58,4.03,1],
+[9,28,12,1,0.43,0],
+[9,28,18,15,4.15,1],
+[9,29,0,21,0.4,0],
+[9,29,6,34,4.0,1],
+[9,29,12,38,0.48,0],
+[9,29,18,54,4.02,1],
+[9,30,0,58,0.54,0],
+[9,30,7,12,3.86,1],
+[9,30,13,19,0.63,0],
+[9,30,19,35,3.78,1],
+[10,1,1,38,0.77,0],
+[10,1,7,53,3.65,1],
+[10,1,14,3,0.86,0],
+[10,1,20,22,3.48,1],
+[10,2,2,23,1.06,0],
+[10,2,8,41,3.4,1],
+[10,2,14,57,1.13,0],
+[10,2,21,20,3.15,1],
+[10,3,3,18,1.37,0],
+[10,3,9,45,3.16,1],
+[10,3,16,11,1.37,0],
+[10,3,22,43,2.9,1],
+[10,4,4,36,1.6,0],
+[10,4,11,16,3.03,1],
+[10,4,17,51,1.45,0],
+[10,5,0,25,2.84,1],
+[10,5,6,15,1.63,0],
+[10,5,12,53,3.11,1],
+[10,5,19,24,1.3,0],
+[10,6,1,47,2.99,1],
+[10,6,7,38,1.43,0],
+[10,6,14,6,3.34,1],
+[10,6,20,27,1.04,0],
+[10,7,2,44,3.22,1],
+[10,7,8,36,1.13,0],
+[10,7,14,59,3.6,1],
+[10,7,21,15,0.78,0],
+[10,8,3,28,3.46,1],
+[10,8,9,22,0.82,0],
+[10,8,15,44,3.83,1],
+[10,8,21,55,0.57,0],
+[10,9,4,8,3.68,1],
+[10,9,10,4,0.58,0],
+[10,9,16,25,3.98,1],
+[10,9,22,33,0.44,0],
+[10,10,4,45,3.85,1],
+[10,10,10,44,0.43,0],
+[10,10,17,3,4.06,1],
+[10,10,23,9,0.41,0],
+[10,11,5,22,3.96,1],
+[10,11,11,23,0.41,0],
+[10,11,17,41,4.04,1],
+[10,11,23,45,0.49,0],
+[10,12,5,58,3.98,1],
+[10,12,12,1,0.51,0],
+[10,12,18,17,3.92,1],
+[10,13,0,21,0.65,0],
+[10,13,6,33,3.9,1],
+[10,13,12,38,0.7,0],
+[10,13,18,51,3.72,1],
+[10,14,0,55,0.86,0],
+[10,14,7,8,3.73,1],
+[10,14,13,15,0.94,0],
+[10,14,19,25,3.47,1],
+[10,15,1,29,1.11,0],
+[10,15,7,43,3.51,1],
+[10,15,13,52,1.19,0],
+[10,15,19,59,3.21,1],
+[10,16,2,3,1.35,0],
+[10,16,8,19,3.29,1],
+[10,16,14,31,1.43,0],
+[10,16,20,37,2.97,1],
+[10,17,2,41,1.58,0],
+[10,17,9,2,3.09,1],
+[10,17,15,19,1.64,0],
+[10,17,21,28,2.79,1],
+[10,18,3,31,1.78,0],
+[10,18,10,1,2.96,1],
+[10,18,16,28,1.77,0],
+[10,18,22,46,2.7,1],
+[10,19,4,50,1.9,0],
+[10,19,11,20,2.95,1],
+[10,19,17,56,1.78,0],
+[10,20,0,18,2.77,1],
+[10,20,6,21,1.87,0],
+[10,20,12,40,3.08,1],
+[10,20,19,10,1.64,0],
+[10,21,1,28,2.98,1],
+[10,21,7,29,1.68,0],
+[10,21,13,41,3.31,1],
+[10,21,20,3,1.4,0],
+[10,22,2,18,3.25,1],
+[10,22,8,20,1.42,0],
+[10,22,14,30,3.57,1],
+[10,22,20,46,1.13,0],
+[10,23,3,0,3.52,1],
+[10,23,9,2,1.14,0],
+[10,23,15,13,3.81,1],
+[10,23,21,25,0.87,0],
+[10,24,3,38,3.78,1],
+[10,24,9,42,0.86,0],
+[10,24,15,53,4.02,1],
+[10,24,22,2,0.65,0],
+[10,25,3,16,3.99,1],
+[10,25,9,20,0.65,0],
+[10,25,15,33,4.16,1],
+[10,25,21,40,0.51,0],
+[10,26,3,54,4.13,1],
+[10,26,9,59,0.52,0],
+[10,26,16,13,4.23,1],
+[10,26,22,18,0.46,0],
+[10,27,4,33,4.19,1],
+[10,27,10,39,0.48,0],
+[10,27,16,54,4.19,1],
+[10,27,22,57,0.52,0],
+[10,28,5,13,4.15,1],
+[10,28,11,21,0.55,0],
+[10,28,17,37,4.05,1],
+[10,28,23,38,0.68,0],
+[10,29,5,55,4.03,1],
+[10,29,12,6,0.7,0],
+[10,29,18,24,3.82,1],
+[10,30,0,23,0.91,0],
+[10,30,6,42,3.83,1],
+[10,30,12,57,0.91,0],
+[10,30,19,17,3.53,1],
+[10,31,1,13,1.18,0],
+[10,31,7,36,3.6,1],
+[10,31,13,57,1.15,0],
+[10,31,20,21,3.25,1],
+[11,1,2,12,1.44,0],
+[11,1,8,44,3.4,1],
+[11,1,15,12,1.33,0],
+[11,1,21,40,3.06,1],
+[11,2,3,28,1.59,0],
+[11,2,10,6,3.3,1],
+[11,2,16,39,1.38,0],
+[11,2,23,5,3.02,1],
+[11,3,4,54,1.59,0],
+[11,3,11,29,3.33,1],
+[11,3,17,58,1.29,0],
+[11,4,0,18,3.12,1],
+[11,4,6,10,1.44,0],
+[11,4,12,37,3.45,1],
+[11,4,18,58,1.14,0],
+[11,5,1,14,3.29,1],
+[11,5,7,8,1.22,0],
+[11,5,13,32,3.6,1],
+[11,5,19,46,0.98,0],
+[11,6,2,0,3.48,1],
+[11,6,7,57,1.0,0],
+[11,6,14,19,3.73,1],
+[11,6,20,27,0.85,0],
+[11,7,2,41,3.67,1],
+[11,7,8,41,0.84,0],
+[11,7,15,1,3.82,1],
+[11,7,21,6,0.77,0],
+[11,8,3,20,3.82,1],
+[11,8,9,22,0.75,0],
+[11,8,15,40,3.86,1],
+[11,8,21,43,0.75,0],
+[11,9,3,57,3.92,1],
+[11,9,10,1,0.73,0],
+[11,9,16,17,3.84,1],
+[11,9,22,19,0.79,0],
+[11,10,4,34,3.94,1],
+[11,10,10,40,0.79,0],
+[11,10,16,53,3.76,1],
+[11,10,22,55,0.88,0],
+[11,11,5,9,3.89,1],
+[11,11,11,18,0.9,0],
+[11,11,17,28,3.62,1],
+[11,11,23,30,1.01,0],
+[11,12,5,45,3.76,1],
+[11,12,11,54,1.05,0],
+[11,12,18,3,3.45,1],
+[11,13,0,5,1.18,0],
+[11,13,6,20,3.61,1],
+[11,13,12,31,1.2,0],
+[11,13,18,39,3.27,1],
+[11,14,0,39,1.35,0],
+[11,14,6,56,3.45,1],
+[11,14,13,10,1.37,0],
+[11,14,19,18,3.11,1],
+[11,15,1,16,1.52,0],
+[11,15,7,37,3.33,1],
+[11,15,13,54,1.51,0],
+[11,15,20,4,3.0,1],
+[11,16,2,1,1.68,0],
+[11,16,8,27,3.24,1],
+[11,16,14,48,1.62,0],
+[11,16,21,2,2.95,1],
+[11,17,3,0,1.78,0],
+[11,17,9,27,3.21,1],
+[11,17,15,53,1.65,0],
+[11,17,22,11,2.97,1],
+[11,18,4,12,1.78,0],
+[11,18,10,35,3.25,1],
+[11,18,17,1,1.57,0],
+[11,18,23,19,3.09,1],
+[11,19,5,24,1.65,0],
+[11,19,11,40,3.36,1],
+[11,19,18,2,1.39,0],
+[11,20,0,19,3.27,1],
+[11,20,6,25,1.43,0],
+[11,20,12,38,3.52,1],
+[11,20,18,54,1.15,0],
+[11,21,1,11,3.49,1],
+[11,21,7,17,1.16,0],
+[11,21,13,30,3.7,1],
+[11,21,19,42,0.91,0],
+[11,22,1,59,3.71,1],
+[11,22,8,5,0.9,0],
+[11,22,14,18,3.87,1],
+[11,22,20,27,0.71,0],
+[11,23,2,44,3.91,1],
+[11,23,8,51,0.69,0],
+[11,23,15,5,4.0,1],
+[11,23,21,11,0.58,0],
+[11,24,3,29,4.06,1],
+[11,24,9,37,0.54,0],
+[11,24,15,52,4.06,1],
+[11,24,21,56,0.53,0],
+[11,25,4,14,4.14,1],
+[11,25,10,24,0.48,0],
+[11,25,16,40,4.04,1],
+[11,25,22,41,0.56,0],
+[11,26,5,0,4.14,1],
+[11,26,11,12,0.49,0],
+[11,26,17,29,3.94,1],
+[11,26,23,28,0.67,0],
+[11,27,5,48,4.06,1],
+[11,27,12,3,0.58,0],
+[11,27,18,21,3.75,1],
+[11,28,0,16,0.82,0],
+[11,28,6,39,3.92,1],
+[11,28,12,57,0.72,0],
+[11,28,19,16,3.53,1],
+[11,29,1,8,0.99,0],
+[11,29,7,35,3.74,1],
+[11,29,13,55,0.88,0],
+[11,29,20,15,3.32,1],
+[11,30,2,6,1.16,0],
+[11,30,8,35,3.57,1],
+[11,30,14,59,1.04,0],
+[11,30,21,20,3.15,1],
+[12,1,3,10,1.28,0],
+[12,1,9,42,3.43,1],
+[12,1,16,8,1.13,0],
+[12,1,22,27,3.07,1],
+[12,2,4,19,1.33,0],
+[12,2,10,51,3.34,1],
+[12,2,17,15,1.17,0],
+[12,2,23,33,3.08,1],
+[12,3,5,29,1.3,0],
+[12,3,11,58,3.32,1],
+[12,3,18,17,1.15,0],
+[12,4,0,34,3.16,1],
+[12,4,6,33,1.21,0],
+[12,4,12,58,3.34,1],
+[12,4,19,10,1.09,0],
+[12,5,1,27,3.29,1],
+[12,5,7,29,1.1,0],
+[12,5,13,51,3.38,1],
+[12,5,19,58,1.02,0],
+[12,6,2,15,3.44,1],
+[12,6,8,19,0.99,0],
+[12,6,14,38,3.43,1],
+[12,6,20,41,0.96,0],
+[12,7,2,58,3.56,1],
+[12,7,9,4,0.92,0],
+[12,7,15,21,3.47,1],
+[12,7,21,21,0.91,0],
+[12,8,3,38,3.66,1],
+[12,8,9,46,0.88,0],
+[12,8,16,0,3.48,1],
+[12,8,22,0,0.9,0],
+[12,9,4,17,3.7,1],
+[12,9,10,25,0.87,0],
+[12,9,16,37,3.46,1],
+[12,9,22,37,0.92,0],
+[12,10,4,53,3.7,1],
+[12,10,11,3,0.89,0],
+[12,10,17,13,3.4,1],
+[12,10,23,12,0.96,0],
+[12,11,5,28,3.65,1],
+[12,11,11,39,0.93,0],
+[12,11,17,48,3.34,1],
+[12,11,23,47,1.04,0],
+[12,12,6,3,3.6,1],
+[12,12,12,15,1.0,0],
+[12,12,18,23,3.27,1],
+[12,13,0,21,1.14,0],
+[12,13,6,38,3.54,1],
+[12,13,12,51,1.09,0],
+[12,13,19,0,3.21,1],
+[12,14,0,57,1.25,0],
+[12,14,7,16,3.49,1],
+[12,14,13,30,1.19,0],
+[12,14,19,41,3.16,1],
+[12,15,1,38,1.35,0],
+[12,15,7,59,3.43,1],
+[12,15,14,15,1.27,0],
+[12,15,20,27,3.12,1],
+[12,16,2,25,1.43,0],
+[12,16,8,48,3.37,1],
+[12,16,15,5,1.31,0],
+[12,16,21,21,3.1,1],
+[12,17,3,21,1.45,0],
+[12,17,9,43,3.32,1],
+[12,17,16,2,1.3,0],
+[12,17,22,20,3.11,1],
+[12,18,4,25,1.41,0],
+[12,18,10,44,3.3,1],
+[12,18,17,3,1.23,0],
+[12,18,23,23,3.18,1],
+[12,19,5,31,1.3,0],
+[12,19,11,48,3.33,1],
+[12,19,18,4,1.1,0],
+[12,20,0,24,3.3,1],
+[12,20,6,34,1.13,0],
+[12,20,12,50,3.43,1],
+[12,20,19,2,0.95,0],
+[12,21,1,22,3.48,1],
+[12,21,7,33,0.93,0],
+[12,21,13,49,3.56,1],
+[12,21,19,57,0.8,0],
+[12,22,2,18,3.68,1],
+[12,22,8,29,0.73,0],
+[12,22,14,45,3.71,1],
+[12,22,20,49,0.68,0],
+[12,23,3,10,3.88,1],
+[12,23,9,23,0.55,0],
+[12,23,15,39,3.82,1],
+[12,23,21,40,0.58,0],
+[12,24,4,2,4.04,1],
+[12,24,10,15,0.41,0],
+[12,24,16,32,3.88,1],
+[12,24,22,30,0.53,0],
+[12,25,4,52,4.12,1],
+[12,25,11,6,0.34,0],
+[12,25,17,24,3.86,1],
+[12,25,23,20,0.52,0],
+[12,26,5,42,4.13,1],
+[12,26,11,58,0.34,0],
+[12,26,18,15,3.77,1],
+[12,27,0,9,0.57,0],
+[12,27,6,33,4.06,1],
+[12,27,12,49,0.43,0],
+[12,27,19,5,3.63,1],
+[12,28,0,58,0.68,0],
+[12,28,7,23,3.92,1],
+[12,28,13,41,0.59,0],
+[12,28,19,57,3.46,1],
+[12,29,1,49,0.83,0],
+[12,29,8,16,3.73,1],
+[12,29,14,34,0.79,0],
+[12,29,20,49,3.29,1],
+[12,30,2,43,1.0,0],
+[12,30,9,11,3.51,1],
+[12,30,15,29,1.0,0],
+[12,30,21,45,3.16,1],
+[12,31,3,42,1.17,0],
+[12,31,10,10,3.31,1],
+[12,31,16,29,1.18,0],
+[12,31,22,46,3.08,1]
+];
+
+  function buildExtremes(){
+    const list = IHM_2026.map(([mo,da,hh,mm,h,isAlta]) => ({
+      t: new Date(2026, mo-1, da, hh, mm, 0),
+      h,
+      type: isAlta ? 'alta' : 'baja'
+    }));
+    list.sort((a,b)=> a.t - b.t);
+    return list;
+  }
+
+  const EXTREMES = buildExtremes();
+  const DATA_START = EXTREMES[0].t;
+  const DATA_END = EXTREMES[EXTREMES.length-1].t;
+
+  // interpolación cosenoidal entre dos mareas consecutivas (estándar para aproximar la curva real)
+  function heightAt(date){
+    for(let i=0;i<EXTREMES.length-1;i++){
+      const a = EXTREMES[i], b = EXTREMES[i+1];
+      if(date >= a.t && date <= b.t){
+        const frac = (date - a.t) / (b.t - a.t);
+        return a.h + (b.h - a.h) * 0.5 * (1 - Math.cos(Math.PI*frac));
+      }
+    }
+    if(date < DATA_START) return EXTREMES[0].h;
+    return EXTREMES[EXTREMES.length-1].h;
+  }
+
+  function fmtTime(d){
+    return d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit', timeZone: TZ});
+  }
+  function fmtDayLabel(d){
+    const today = new Date();
+    const isToday = d.toDateString() === today.toDateString();
+    const tomorrow = new Date(today.getTime()+86400000);
+    const isTomorrow = d.toDateString() === tomorrow.toDateString();
+    if(isToday) return 'Hoy · ' + d.toLocaleDateString('es-ES',{day:'numeric',month:'long', timeZone: TZ});
+    if(isTomorrow) return 'Mañana · ' + d.toLocaleDateString('es-ES',{day:'numeric',month:'long', timeZone: TZ});
+    return d.toLocaleDateString('es-ES',{weekday:'long', day:'numeric', month:'long', timeZone: TZ});
+  }
+
+  function drawGauge(current, min, max){
+    const svg = els.gaugeSvg;
+    const cx=84, cy=90, r=64;
+    const startAngle = -220, endAngle = 40;
+    function angFor(v){
+      const frac = Math.max(0, Math.min(1, (v-min)/(max-min || 1)));
+      return startAngle + frac*(endAngle-startAngle);
+    }
+    function pt(ang, radius){
+      const rad = (ang-90)*Math.PI/180;
+      return [cx + radius*Math.cos(rad), cy + radius*Math.sin(rad)];
+    }
+    let ticks = '';
+    for(let i=0;i<=8;i++){
+      const v = min + (max-min)*i/8;
+      const a = angFor(v);
+      const [x1,y1] = pt(a, r-2);
+      const [x2,y2] = pt(a, i%2===0? r-14 : r-9);
+      ticks += `<line class="gauge-tick${i%2===0?' major':''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+      if(i%2===0){
+        const [lx,ly] = pt(a, r-26);
+        ticks += `<text class="gauge-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${v.toFixed(1)}</text>`;
+      }
+    }
+    const needleAngle = angFor(current);
+    const [nx, ny] = pt(needleAngle, r-16);
+    const [sx,sy] = pt(startAngle, r);
+    const [ex,ey] = pt(endAngle, r);
+    const largeArc = (endAngle-startAngle) > 180 ? 1 : 0;
+    svg.innerHTML = `
+      <path class="gauge-ring" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}"/>
+      ${ticks}
+      <line class="gauge-needle" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"/>
+      <circle class="gauge-cap" cx="${cx}" cy="${cy}" r="6.5"/>
+    `;
+  }
+
+  function drawCurve(now){
+    const svg = els.curveSvg;
+    const W = 700, H = 220, padL = 34, padR = 14, padT = 16, padB = 26;
+    const windowStart = new Date(now.getTime() - 10*3600*1000);
+    const windowEnd = new Date(now.getTime() + 38*3600*1000);
+
+    const samples = [];
+    let cursor = new Date(windowStart);
+    while(cursor <= windowEnd){
+      samples.push({ t: new Date(cursor), h: heightAt(cursor) });
+      cursor = new Date(cursor.getTime() + 15*60000);
+    }
+
+    const heights = samples.map(p=>p.h);
+    const minH = Math.min(...heights) - 0.3;
+    const maxH = Math.max(...heights) + 0.3;
+
+    function X(t){ return padL + ( (t-windowStart) / (windowEnd-windowStart) ) * (W-padL-padR); }
+    function Y(h){ return padT + (1 - (h-minH)/(maxH-minH)) * (H-padT-padB); }
+
+    let path = '';
+    samples.forEach((p,i)=>{
+      const x=X(p.t), y=Y(p.h);
+      path += (i===0?'M':'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    });
+    const areaPath = path + `L ${X(samples[samples.length-1].t).toFixed(1)} ${Y(minH).toFixed(1)} L ${X(samples[0].t).toFixed(1)} ${Y(minH).toFixed(1)} Z`;
+
+    let grid = '';
+    let gcursor = new Date(windowStart);
+    gcursor.setMinutes(0,0,0);
+    while(gcursor <= windowEnd){
+      if(gcursor.getHours() % 6 === 0 && gcursor >= windowStart){
+        const x = X(gcursor);
+        grid += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H-padB}" stroke="rgba(242,235,218,0.08)" stroke-width="1"/>`;
+        grid += `<text class="axis-text" x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle">${fmtTime(gcursor)}</text>`;
+      }
+      gcursor = new Date(gcursor.getTime()+3600000);
+    }
+
+    const nx = X(now);
+    const curH = heightAt(now);
+    const nowLine = `<line x1="${nx.toFixed(1)}" y1="${padT}" x2="${nx.toFixed(1)}" y2="${H-padB}" stroke="#C1543C" stroke-width="1.4" stroke-dasharray="3,3"/>`;
+    const nowDot = `<circle cx="${nx.toFixed(1)}" cy="${Y(curH).toFixed(1)}" r="4.5" fill="#C1543C"/>`;
+    const nowLabel = `<text class="now-label" x="${nx.toFixed(1)}" y="${padT-4}" text-anchor="middle">AHORA</text>`;
+
+    let extMarks = '';
+    EXTREMES.filter(e => e.t >= windowStart && e.t <= windowEnd).forEach(e=>{
+      const x=X(e.t), y=Y(e.h);
+      extMarks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#EAC978" stroke="#08202F" stroke-width="1"/>`;
+      const dy = e.type==='alta' ? -10 : 16;
+      extMarks += `<text class="extreme-label" x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="middle">${e.type==='alta'?'PM':'BM'} ${fmtTime(e.t)}</text>`;
+    });
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8FE3D3" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#8FE3D3" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      <path d="${areaPath}" fill="url(#curveFill)"/>
+      <path d="${path}" fill="none" stroke="#8FE3D3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${extMarks}
+      ${nowLine}
+      ${nowDot}
+      ${nowLabel}
+    `;
+    els.curveRange.textContent = fmtTime(windowStart) + ' → ' + fmtTime(windowEnd);
+  }
+
+  function renderTable(now){
+    const upcoming = EXTREMES.filter(e => e.t >= new Date(now.getTime() - 3600000*3));
+    const byDay = {};
+    upcoming.slice(0, 16).forEach(e=>{
+      const key = e.t.toDateString();
+      if(!byDay[key]) byDay[key] = [];
+      byDay[key].push(e);
+    });
+    let html = '';
+    Object.keys(byDay).forEach(key=>{
+      const rows = byDay[key];
+      html += `<div class="day-group"><div class="day-name">${fmtDayLabel(rows[0].t)}</div>`;
+      rows.forEach(e=>{
+        html += `<div class="tide-row">
+          <span class="tide-tag ${e.type}">${e.type === 'alta' ? 'Pleamar' : 'Bajamar'}</span>
+          <span class="tide-time">${fmtTime(e.t)}</span>
+          <span class="tide-height">${e.h.toFixed(2)} m</span>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    els.tideTable.innerHTML = html || '<div class="status-msg">Sin datos de próximas mareas.</div>';
+  }
+
+  function render(){
+    const now = new Date();
+
+    if(now < DATA_START || now > DATA_END){
+      els.warnBanner.textContent = '⚠ La fecha actual está fuera del rango de datos cargados (mayo–diciembre 2026). Pide que se actualice la tabla con el periodo correspondiente.';
+      els.warnBanner.classList.remove('hidden');
+    } else {
+      els.warnBanner.classList.add('hidden');
+    }
+
+    const current = heightAt(now);
+    const soon = heightAt(new Date(now.getTime()+20*60000));
+    const rising = soon > current;
+
+    els.currentHeight.textContent = current.toFixed(2);
+    els.trendArrow.textContent = rising ? '↗' : '↘';
+    els.trendArrow.className = 'trend-arrow ' + (rising ? 'up' : 'down');
+    els.trendText.textContent = rising ? 'Subiendo' : 'Bajando';
+
+    const prev = [...EXTREMES].reverse().find(e => e.t <= now);
+    const next = EXTREMES.find(e => e.t > now);
+
+    let stateLabel = 'MAREA VIVA';
+    if(prev && next){
+      const range = Math.abs(next.h - prev.h) || 1;
+      const pos = Math.abs(current - prev.h) / range;
+      if(pos > 0.9) stateLabel = next.type === 'alta' || prev.type === 'alta' ? 'CERCA DE PLEAMAR' : 'CERCA DE BAJAMAR';
+    }
+    els.stateBadge.textContent = stateLabel;
+
+    if(next){
+      const diffMin = Math.round((next.t - now)/60000);
+      const h = Math.floor(diffMin/60), m = diffMin%60;
+      els.nextLine.innerHTML = `Próxima ${next.type === 'alta' ? 'pleamar' : 'bajamar'}: <b>${fmtTime(next.t)}</b> (en ${h}h ${m}min) · ${next.h.toFixed(2)} m`;
+    } else {
+      els.nextLine.textContent = 'Próxima marea: sin datos';
+    }
+
+    drawGauge(current, 0, 4.4);
+    drawCurve(now);
+    renderTable(now);
+
+    els.lastUpdate.textContent = 'Actualizado ' + now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit', timeZone: TZ});
+  }
+
+  // =========================================================================
+  // CONDICIONES DE PESCA (pesca de roca) — marea + luna + viento + presión + oleaje
+  // =========================================================================
+  const LAT = 43.7333, LON = -7.8667;
+
+  // ---- Luna: fase e iluminación (cálculo astronómico simple, sin API) ----
+  function moonPhase(date){
+    // días desde una luna nueva de referencia conocida (6 ene 2000, 18:14 UTC)
+    const known = Date.UTC(2000,0,6,18,14,0);
+    const synodic = 29.53058867; // días
+    const diffDays = (date.getTime() - known) / 86400000;
+    let phase = (diffDays % synodic) / synodic;
+    if(phase < 0) phase += 1;
+    // 0 = nueva, 0.5 = llena
+    const illum = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
+    // distancia en días al evento syzygy (nueva o llena) más cercano
+    const daysToNew = Math.min(phase, 1-phase) * synodic;
+    const daysToFull = Math.abs(phase - 0.5) * synodic;
+    const daysToSyzygy = Math.min(daysToNew, daysToFull);
+    let name;
+    if(phase < 0.03 || phase > 0.97) name = 'Luna nueva';
+    else if(phase < 0.22) name = 'Creciente';
+    else if(phase < 0.28) name = 'Cuarto creciente';
+    else if(phase < 0.47) name = 'Gibosa creciente';
+    else if(phase < 0.53) name = 'Luna llena';
+    else if(phase < 0.72) name = 'Gibosa menguante';
+    else if(phase < 0.78) name = 'Cuarto menguante';
+    else name = 'Menguante';
+    return { phase, illum, daysToSyzygy, name };
+  }
+
+  function moonScore(date){
+    const m = moonPhase(date);
+    // 100 en sizigia (nueva/llena), ~35 en cuadratura (a 7.4 dias)
+    const score = Math.max(30, 100 - (m.daysToSyzygy / 7.38) * 65);
+    return { score: Math.round(score), moon: m };
+  }
+
+  // ---- Marea: ventanas "regla del 2" + preferencia por la subida ----
+  function tideScoreAt(date){
+    const prev = [...EXTREMES].reverse().find(e => e.t <= date);
+    const next = EXTREMES.find(e => e.t > date);
+    if(!prev || !next) return { score: 40, desc: 'sin datos de marea' };
+
+    const minToPrev = (date - prev.t) / 60000;
+    const minToNext = (next.t - date) / 60000;
+    const rising = prev.type === 'baja'; // vamos de baja a alta
+
+    let score;
+    let desc;
+
+    // ventana "dorada": ultimas 3h antes de pleamar + 2h despues
+    const nearHighBefore = next.type === 'alta' ? minToNext : Infinity;   // min hasta la proxima alta
+    const nearHighAfter  = prev.type === 'alta' ? minToPrev : Infinity;   // min desde la ultima alta
+    // ventana "ok": 2h antes/despues de bajamar
+    const nearLowBefore = next.type === 'baja' ? minToNext : Infinity;
+    const nearLowAfter  = prev.type === 'baja' ? minToPrev : Infinity;
+
+    if(nearHighBefore <= 180){
+      score = 70 + 30 * (1 - nearHighBefore/180); // sube hacia 100 al llegar a pleamar
+      desc = 'subiendo hacia pleamar';
+    } else if(nearHighAfter <= 120){
+      score = 100 - 25 * (nearHighAfter/120);
+      desc = 'bajando, recien pasada la pleamar';
+    } else if(nearLowBefore <= 120){
+      score = 45 + 20 * (1 - nearLowBefore/120);
+      desc = 'bajando hacia bajamar';
+    } else if(nearLowAfter <= 120){
+      score = 65 - 20 * (nearLowAfter/120);
+      desc = 'repunte tras la bajamar';
+    } else {
+      score = rising ? 45 : 28;
+      desc = rising ? 'subiendo, agua tranquila aun' : 'bajando, agua tranquila';
+    }
+    return { score: Math.round(score), desc, rising };
+  }
+
+  // coeficiente aproximado: amplitud entre la marea anterior y siguiente,
+  // normalizado sobre la amplitud tipica del año (min~0.2m, max~4.4m -> rango ~4.2m)
+  function tideRangeCoefAt(date){
+    const prev = [...EXTREMES].reverse().find(e => e.t <= date);
+    const next = EXTREMES.find(e => e.t > date);
+    if(!prev || !next) return 60;
+    const amp = Math.abs(next.h - prev.h);
+    const coef = Math.round((amp / 4.0) * 100);
+    return Math.max(20, Math.min(120, coef));
+  }
+
+  // ---- Combinar factores en una puntuación 0-100 ----
+  function windScore(kmh){
+    const pts = [[0,50],[5,58],[15,100],[25,82],[40,55],[60,20],[80,6]];
+    if(kmh <= pts[0][0]) return pts[0][1];
+    if(kmh >= pts[pts.length-1][0]) return pts[pts.length-1][1];
+    for(let i=0;i<pts.length-1;i++){
+      const [x0,y0] = pts[i], [x1,y1] = pts[i+1];
+      if(kmh >= x0 && kmh <= x1) return y0 + (y1-y0) * ((kmh-x0)/(x1-x0));
+    }
+    return 50;
+  }
+  function pressureScore(trend6h){
+    // trend6h: hPa de cambio en las ultimas 6h (negativo = bajando)
+    if(trend6h <= -1.5) return 95;
+    if(trend6h <= -0.3) return 75;
+    if(trend6h <= 0.3) return 55;
+    if(trend6h <= 1.5) return 40;
+    return 20;
+  }
+  function waveScore(m){
+    if(m == null) return { score:55, danger:false };
+    if(m > 2.5) return { score:8, danger:true };
+    // curva continua por tramos: (altura_m, puntuacion)
+    const pts = [[0,48],[0.3,55],[0.9,95],[1.5,72],[2.2,42],[2.5,15]];
+    let score = pts[pts.length-1][1];
+    for(let i=0;i<pts.length-1;i++){
+      const [x0,y0] = pts[i], [x1,y1] = pts[i+1];
+      if(m >= x0 && m <= x1){
+        score = y0 + (y1-y0) * ((m-x0)/(x1-x0));
+        break;
+      }
+    }
+    return { score: Math.round(score), danger: m > 2.2 };
+  }
+
+  function overallLabel(score, danger){
+    if(danger) return 'PELIGROSO';
+    if(score >= 80) return 'Excelente';
+    if(score >= 62) return 'Buena';
+    if(score >= 45) return 'Regular';
+    return 'Floja';
+  }
+
+  function drawFishDial(score, danger){
+    const svg = els.fishDialSvg;
+    const cx=48, cy=48, r=40;
+    const color = danger ? '#C1543C' : (score>=80?'#8FE3D3':score>=62?'#EAC978':score>=45?'#C9A24B':'#8a7460');
+    const frac = Math.max(0,Math.min(1,score/100));
+    const circumference = 2*Math.PI*r;
+    const dash = circumference*frac;
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(242,235,218,0.12)" stroke-width="7"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+        stroke-dasharray="${dash.toFixed(1)} ${circumference.toFixed(1)}" stroke-linecap="round"
+        transform="rotate(-90 ${cx} ${cy})"/>
+    `;
+  }
+
+  async function fetchWeatherAndMarine(){
+    const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=pressure_msl,wind_speed_10m,wind_gusts_10m,cloud_cover&daily=sunrise,sunset&timezone=${encodeURIComponent(TZ)}&past_days=1&forecast_days=7`;
+    const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period&timezone=${encodeURIComponent(TZ)}&forecast_days=7`;
+
+    async function tryFetch(url, label){
+      try{
+        const res = await fetch(url);
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if(json && json.error) throw new Error(json.reason || 'API error');
+        return { ok:true, data: json };
+      }catch(err){
+        return { ok:false, error: label + ': ' + err.message, url };
+      }
+    }
+
+    const [wResult, mResult] = await Promise.all([
+      tryFetch(wUrl, 'meteo (api.open-meteo.com)'),
+      tryFetch(mUrl, 'marina (marine-api.open-meteo.com)')
+    ]);
+
+    if(!wResult.ok && !mResult.ok){
+      throw new Error(wResult.error + ' | ' + mResult.error + ' — prueba a abrir esta URL directamente en el navegador para comprobar si es un bloqueo de red: ' + wUrl);
+    }
+    return { w: wResult.ok ? wResult.data : null, m: mResult.ok ? mResult.data : null, wFailed: !wResult.ok ? wResult.error : null, mFailed: !mResult.ok ? mResult.error : null };
+  }
+
+  function nearestIdx(times, date){
+    let best = 0, bestDiff = Infinity;
+    for(let i=0;i<times.length;i++){
+      const diff = Math.abs(new Date(times[i]) - date);
+      if(diff < bestDiff){ bestDiff = diff; best = i; }
+    }
+    return best;
+  }
+
+  function scoreAt(date, wData, mData){
+    const tide = tideScoreAt(date);
+    const moon = moonScore(date);
+    const coef = tideRangeCoefAt(date);
+    // bono de coeficiente: 60-90 ideal
+    let coefBonus = 0;
+    if(coef >= 60 && coef <= 90) coefBonus = 8;
+    else if(coef > 90) coefBonus = 4;
+    else if(coef < 45) coefBonus = -8;
+    const tideFinal = Math.max(0, Math.min(100, tide.score + coefBonus));
+
+    const wTimes = wData.hourly.time;
+    const idx = nearestIdx(wTimes, date);
+    const wind = wData.hourly.wind_speed_10m[idx];
+    const gust = wData.hourly.wind_gusts_10m ? wData.hourly.wind_gusts_10m[idx] : wind;
+    const pressure = wData.hourly.pressure_msl[idx];
+    const idx6h = Math.max(0, idx-6);
+    const pressure6hAgo = wData.hourly.pressure_msl[idx6h];
+    const trend6h = pressure - pressure6hAgo;
+
+    const mTimes = mData.hourly.time;
+    const midx = nearestIdx(mTimes, date);
+    const wave = mData.hourly.wave_height ? mData.hourly.wave_height[midx] : null;
+
+    const wScore = windScore(wind);
+    const pScore = pressureScore(trend6h);
+    const wave_ = waveScore(wave);
+
+    const danger = wave_.danger || gust > 60;
+
+    let total = tideFinal*0.40 + moon.score*0.18 + wScore*0.16 + pScore*0.14 + wave_.score*0.12;
+    total = Math.round(Math.max(0, Math.min(100, total)));
+
+    return {
+      total, danger, tide: tideFinal, tideDesc: tide.desc, coef,
+      moon: moon.score, moonInfo: moon.moon,
+      wind, gust, wScore: Math.round(wScore),
+      pressure, trend6h, pScore: Math.round(pScore),
+      wave, waveScore: Math.round(wave_.score)
+    };
+  }
+
+  function renderFishConditions(wData, mData){
+    const now = new Date();
+    const r = scoreAt(now, wData, mData);
+
+    els.fishLoading.classList.add('hidden');
+    els.fishContent.classList.remove('hidden');
+
+    drawFishDial(r.total, r.danger);
+    els.fishScoreNum.textContent = r.total;
+    els.fishLabel.textContent = overallLabel(r.total, r.danger);
+    els.fishSub.textContent = `Marea ${r.tideDesc} (coef. ${r.coef}) · ${r.moonInfo.name} · viento ${Math.round(r.wind)} km/h`;
+
+    els.fMarea.textContent = r.tideDesc;
+    els.fMareaBar.style.width = r.tide + '%';
+    els.fLuna.textContent = r.moonInfo.name + ' (' + Math.round(r.moonInfo.illum*100) + '%)';
+    els.fLunaBar.style.width = r.moon + '%';
+    els.fViento.textContent = Math.round(r.wind) + ' km/h (ráf. ' + Math.round(r.gust) + ')';
+    els.fVientoBar.style.width = r.wScore + '%';
+    els.fPresion.textContent = Math.round(r.pressure) + ' hPa (' + (r.trend6h>=0?'+':'') + r.trend6h.toFixed(1) + '/6h)';
+    els.fPresionBar.style.width = r.pScore + '%';
+    els.fOleaje.textContent = (r.wave!=null ? r.wave.toFixed(1)+' m' : 'sin datos');
+    els.fOleajeBar.style.width = r.waveScore + '%';
+
+    if(r.danger){
+      els.fishDanger.textContent = '⚠ Oleaje o rachas de viento peligrosas para pesca de roca hoy. Extrema la precaución o no bajes a las piedras.';
+      els.fishDanger.classList.remove('hidden');
+    } else {
+      els.fishDanger.classList.add('hidden');
+    }
+
+    // mejores horas de hoy: puntuar cada extremo de marea de hoy/mañana con su ventana
+    const todayEnd = new Date(now); todayEnd.setHours(23,59,59,999);
+    const relevant = EXTREMES.filter(e => e.t >= new Date(now.getTime()-2*3600000) && e.t <= todayEnd);
+    let winHtml = '';
+    relevant.forEach(e=>{
+      if(e.type === 'alta'){
+        const start = new Date(e.t.getTime() - 3*3600000);
+        const end = new Date(e.t.getTime() + 2*3600000);
+        winHtml += `<div class="fish-window-row"><span class="fwbadge excelente">Excelente</span> ${fmtTime(start)}–${fmtTime(end)} <span style="color:var(--paper-dim)">(pleamar ${fmtTime(e.t)})</span></div>`;
+      } else {
+        const start = new Date(e.t.getTime() - 2*3600000);
+        const end = new Date(e.t.getTime() + 2*3600000);
+        winHtml += `<div class="fish-window-row"><span class="fwbadge buena">Buena</span> ${fmtTime(start)}–${fmtTime(end)} <span style="color:var(--paper-dim)">(bajamar ${fmtTime(e.t)})</span></div>`;
+      }
+    });
+    els.fishWindows.innerHTML = winHtml || '<div class="fish-window-row" style="color:var(--paper-dim)">Sin mareas relevantes hoy</div>';
+
+    // outlook 5 dias (a mediodia de cada dia, aprox.)
+    let outHtml = '';
+    for(let i=0;i<5;i++){
+      const d = new Date(now); d.setDate(d.getDate()+i); d.setHours(12,0,0,0);
+      const rr = scoreAt(d, wData, mData);
+      const color = rr.danger ? '#C1543C' : (rr.total>=80?'#8FE3D3':rr.total>=62?'#EAC978':rr.total>=45?'#C9A24B':'#8a7460');
+      const dname = i===0 ? 'Hoy' : d.toLocaleDateString('es-ES',{weekday:'short', timeZone: TZ});
+      outHtml += `<div class="fish-day"><div class="fd-name">${dname}</div><div class="fd-score" style="color:${color}">${rr.danger?'⚠':rr.total}</div></div>`;
+    }
+    els.fishOutlook.innerHTML = outHtml;
+  }
+
+  function neutralHourlySeries(days, kind){
+    // genera una serie horaria neutra de reserva para no romper el cálculo si una API falla
+    const time = [];
+    const start = new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate()-1);
+    const totalHours = (days+1)*24;
+    for(let i=0;i<totalHours;i++){
+      const t = new Date(start.getTime() + i*3600000);
+      const pad = n => String(n).padStart(2,'0');
+      time.push(`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:00`);
+    }
+    if(kind === 'weather'){
+      return { hourly: {
+        time,
+        pressure_msl: time.map(()=>1015),
+        wind_speed_10m: time.map(()=>14),
+        wind_gusts_10m: time.map(()=>20),
+        cloud_cover: time.map(()=>50)
+      }};
+    } else {
+      return { hourly: { time, wave_height: time.map(()=>0.8), wave_period: time.map(()=>7) } };
+    }
+  }
+
+  async function loadFishConditions(){
+    els.fishLoading.classList.remove('hidden');
+    els.fishContent.classList.add('hidden');
+    els.fishLoading.textContent = 'Consultando viento, presión y oleaje…';
+    try{
+      const { w, m, wFailed, mFailed } = await fetchWeatherAndMarine();
+      const wData = w || neutralHourlySeries(7, 'weather');
+      const mData = m || neutralHourlySeries(7, 'marine');
+      renderFishConditions(wData, mData);
+      if(wFailed || mFailed){
+        const msgs = [wFailed, mFailed].filter(Boolean);
+        els.fishDanger.textContent = '⚠ Datos parciales: ' + msgs.join(' | ') + '. Se han usado valores neutros para lo que falta — la marea y la luna sí son reales.';
+        els.fishDanger.classList.remove('hidden');
+        console.warn('Condiciones de pesca con datos parciales:', wFailed, mFailed);
+      }
+    }catch(err){
+      console.error('Fallo cargando condiciones de pesca:', err);
+      els.fishLoading.classList.remove('hidden');
+      els.fishContent.classList.add('hidden');
+      els.fishLoading.innerHTML = 'Error al cargar viento/oleaje: ' + err.message +
+        '<br><br>Para comprobar si es un bloqueo de red, pega esta URL en una pestaña nueva del navegador y mira si devuelve texto o se queda en blanco:<br>' +
+        '<span style="word-break:break-all; color:var(--brass-bright)">https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&hourly=wind_speed_10m</span>' +
+        '<br><br>Reintenta con el botón de abajo cuando lo hayas comprobado.';
+    }
+  }
+
+  loadFishConditions();
+  setInterval(loadFishConditions, 15*60000);
+
+  els.refreshBtn.addEventListener('click', () => { render(); loadFishConditions(); });
+  setInterval(render, 60000);
+
+  render();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
